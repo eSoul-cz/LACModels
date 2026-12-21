@@ -47,7 +47,13 @@ class AbstractMode extends BaseModel implements GameModeInterface
 	#[OA\Property]
 	public ?string      $loadName    = '';
 	#[OA\Property]
-	public ?string      $systems     = null;
+	/**
+	 * Systems the mode is limited to. A NULL column is loaded as an empty string, as lsr/orm 0.3 did (0.4 keeps NULL,
+	 * which would make allowedSystems list every system and change GameModeFactory's lookups).
+	 */
+	public ?string      $systems     = null {
+		set => $value ?? '';
+	}
 	#[OA\Property]
 	public string       $teams       = '';
 	#[Instantiate]

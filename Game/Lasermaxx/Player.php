@@ -109,7 +109,9 @@ abstract class Player extends \App\GameModels\Game\Player implements LaserMaxxPl
 			$model = $this->getRegressionCalculator()->getDeathsModel($type, $this->game->mode);
 			return $this->calculateHitDeathModel($type, $model);
 		} catch (InsufficientRegressionDataException $e) {
-			$this->getLogger()->exception($e);
+			$logger = $this->getLogger();
+			$logger->error('Thrown Exception (' . $e->getCode() . '): ' . $e->getMessage());
+			$logger->debug($e->getTraceAsString());
 			return parent::getExpectedAverageDeathCount();
 		}
 	}
@@ -174,7 +176,9 @@ abstract class Player extends \App\GameModels\Game\Player implements LaserMaxxPl
 					$model
 				);
 			} catch (InsufficientRegressionDataException $e) {
-				$this->getLogger()->exception($e);
+				$logger = $this->getLogger();
+				$logger->error('Thrown Exception (' . $e->getCode() . '): ' . $e->getMessage());
+				$logger->debug($e->getTraceAsString());
 				return 0.0;
 			}
 		} catch (InsufficientRegressionDataException) {
@@ -252,7 +256,9 @@ abstract class Player extends \App\GameModels\Game\Player implements LaserMaxxPl
 					$model
 				);
 			} catch (InsufficientRegressionDataException $e) {
-				$this->getLogger()->exception($e);
+				$logger = $this->getLogger();
+				$logger->error('Thrown Exception (' . $e->getCode() . '): ' . $e->getMessage());
+				$logger->debug($e->getTraceAsString());
 				return 0.0;
 			}
 		} catch (InsufficientRegressionDataException) {
@@ -336,7 +342,9 @@ abstract class Player extends \App\GameModels\Game\Player implements LaserMaxxPl
 			$model = $this->getRegressionCalculator()->getHitsModel($type, $this->game->mode);
 			return $this->calculateHitDeathModel($type, $model);
 		} catch (InsufficientRegressionDataException $e) {
-			$this->getLogger()->exception($e);
+			$logger = $this->getLogger();
+			$logger->error('Thrown Exception (' . $e->getCode() . '): ' . $e->getMessage());
+			$logger->debug($e->getTraceAsString());
 			return parent::getExpectedAverageHitCount();
 		}
 	}

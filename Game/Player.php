@@ -390,7 +390,9 @@ abstract class Player extends BaseModel implements PlayerInterface
 		try {
 			return DB::replace($table, $values) > 0;
 		} catch (Exception $e) {
-			$this->getLogger()->exception($e);
+			$logger = $this->getLogger();
+			$logger->error('Thrown Exception (' . $e->getCode() . '): ' . $e->getMessage());
+			$logger->debug($e->getTraceAsString());
 			$this->getLogger()->debug('Error saving hits', ['hits' => $this->hitPlayers, 'insertValues' => $values]);
 			return false;
 		}
