@@ -501,9 +501,11 @@ class RegressionStatCalculator
 		}
 
 		$fields[0] = '[].[value]';
+		// The FROM comes later: the first argument of select() is the table, the columns are the following ones.
 		$query = DB::select(
-			args: '[a].[system], ' .
-			      implode(', ', array_map(fn(string $field) => str_replace('[]', '[a]', $field), $fields))
+			null,
+			'[a].[system], ' .
+			implode(', ', array_map(fn(string $field) => str_replace('[]', '[a]', $field), $fields))
 		)
 		           ->from(
 			           '%sql as [a]',
