@@ -7,6 +7,7 @@
 namespace App\GameModels\Game;
 
 use App\GameModels\Factory\TeamFactory;
+use App\GameModels\Traits\SavesRelationsManually;
 use App\GameModels\Traits\WithGame;
 use App\GameModels\Traits\WithPlayers;
 use App\Models\BaseModel;
@@ -40,6 +41,7 @@ abstract class Team extends BaseModel implements TeamInterface
 {
 	/** @phpstan-use WithPlayers<P> */
 	use WithPlayers;
+	use SavesRelationsManually;
 
 	/** @phpstan-use WithGame<G> */
 	use WithGame;

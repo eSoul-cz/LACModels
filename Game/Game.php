@@ -10,6 +10,7 @@ use App\Exceptions\GameModeNotFoundException;
 use App\GameModels\Factory\GameFactory;
 use App\GameModels\Factory\GameModeFactory;
 use App\GameModels\Game\GameModes\AbstractMode;
+use App\GameModels\Traits\SavesRelationsManually;
 use App\GameModels\Traits\WithPlayers;
 use App\GameModels\Traits\WithTeams;
 use App\Models\Arena;
@@ -84,6 +85,7 @@ abstract class Game extends BaseModel implements GameInterface
 	/** @phpstan-use WithTeams<T> */
 	use WithTeams;
 	use WithMetaData;
+	use SavesRelationsManually;
 
 	/** @var value-of<SystemType> */
 	public const string   SYSTEM = 'evo5';
