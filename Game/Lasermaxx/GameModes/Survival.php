@@ -19,7 +19,7 @@ use Lsr\Orm\Attributes\PrimaryKey;
  */
 #[PrimaryKey('id_mode')]
 #[Factory(GameModeFactory::class)] // @phpstan-ignore-line
-class Survival extends Deathmatch implements CustomResultsMode, ModifyScoresMode
+class Survival extends Deathmatch implements CustomResultsMode, ModifyScoresMode, ScoreBonusMode
 {
     use LaserMaxxScores;
 
@@ -45,17 +45,31 @@ class Survival extends Deathmatch implements CustomResultsMode, ModifyScoresMode
     }
 
     /**
+     * Add 1000 score to surviving players (never twice: a player that has the bonus keeps it).
+     *
+     * @template G of Game
+     * @param  G  $game
+     * @return void
+     */
+    public function awardScoreBonus(GameInterface $game): void {
+        foreach ($game->players as $player) {
+            if ($player->scoreBonus === 0 && $player->ammoRest > 0 && $player->getRemainingLives() > 0) {
+                $this->addScoreBonus($game, $player, 1000);
+            }
+        }
+    }
+
+    /**
+     * The import: award the bonus, then replace the ammo the console reports with the ammo the game was given
+     * less the shots. (A recalculation only awards the bonus and leaves the imported ammo as it is.)
+     *
      * @template G of Game
      * @param  G  $game
      * @return void
      */
     public function modifyResults(GameInterface $game): void {
-        // Add 1000 score to surviving players
+        $this->awardScoreBonus($game);
         foreach ($game->players as $player) {
-            if ($player->ammoRest > 0 && $player->getRemainingLives() > 0) {
-                $player->scoreBonus += 1000;
-                $player->score += 1000;
-            }
             $player->ammoRest = max($game->ammo - $player->shots, 0);
         }
     }
