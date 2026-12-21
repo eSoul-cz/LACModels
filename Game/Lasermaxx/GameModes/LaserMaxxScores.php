@@ -5,15 +5,35 @@ declare(strict_types=1);
 namespace App\GameModels\Game\Lasermaxx\GameModes;
 
 use App\GameModels\Game\Lasermaxx\Evo5\Player;
+use App\GameModels\Game\Lasermaxx\Evo6\Game as Evo6Game;
+use App\GameModels\Game\Lasermaxx\Evo6\Player as Evo6Player;
 use App\GameModels\Game\Lasermaxx\Game;
+use App\GameModels\Game\Lasermaxx\Player as LaserMaxxPlayer;
+use App\GameModels\Game\Lasermaxx\Team;
 use Lsr\Lg\Results\Interface\Models\GameInterface;
+use Lsr\Lg\Results\Interface\Models\ModifyScoresMode;
 use Throwable;
 
 /**
- * Trait that contains modified recalculate scores methods for the Evo5 system
+ * Trait that contains modified recalculate scores methods for the LaserMaxx systems
  */
 trait LaserMaxxScores
 {
+    /**
+     * @template G of Game
+     * @param  G  $game
+     * @return void
+     */
+    public function recalculateScores(GameInterface $game): void {
+        parent::recalculateScores($game);
+
+        // EVO-6: award the mode's bonus to players that do not have it yet (e.g. after the game mode was changed).
+        // Players that already have their bonus (scoreBonus) keep it, so it is never added twice.
+        if ($game instanceof Evo6Game && $this instanceof ModifyScoresMode) {
+            $this->modifyResults($game);
+        }
+    }
+
     /**
      * @template G of Game
      * @param  G  $game
@@ -24,6 +44,11 @@ trait LaserMaxxScores
             return;
         }
         try {
+            if ($game instanceof Evo6Game) {
+                $this->recalculateScoresPlayersEvo6($game);
+                return;
+            }
+
             /** @var Player $player */
             foreach ($game->players as $player) {
                 // Sum powers score
@@ -47,6 +72,66 @@ trait LaserMaxxScores
                 $player->score += ($player->shots * $game->scoring->shot) + $player->scoreMines + $player->scorePowers;
             }
         } catch (Throwable) {
+        }
+    }
+
+    /**
+     * Recalculate the EVO-6 score the way the console computes it (every component of `PACKY`).
+     *
+     * Power and penalty points are derived from their counts. The components that cannot be derived from the stored
+     * game (accuracy, VIP, activity, encouragement, knockout, reality) keep the values downloaded from the packs.
+     * The score the mode awards on top (`scoreBonus`) is kept; a mode that awards nothing resets it.
+     */
+    private function recalculateScoresPlayersEvo6(Evo6Game $game): void {
+        $awardsBonus = $this instanceof ModifyScoresMode;
+
+        /** @var Evo6Player $player */
+        foreach ($game->players as $player) {
+            if ( ! $awardsBonus) {
+                $player->scoreBonus = 0;
+            }
+
+            $player->scorePowers = $player->bonuses * $game->scoring->power;
+            $player->scorePenalty = $player->penaltyCount * $game->scoring->penalty;
+            $player->scoreMines = $player->minesHits * $game->scoring->hitPod;
+
+            if ($this->isSolo()) { // @phpstan-ignore method.alreadyNarrowedType
+                $basic = ($player->hits * $game->scoring->hitOther) + ($player->deaths * $game->scoring->deathOther);
+            } else {
+                $basic = ($player->hitsOther * $game->scoring->hitOther) + ($player->hitsOwn * $game->scoring->hitOwn) + ($player->deathsOther * $game->scoring->deathOther) + ($player->deathsOwn * $game->scoring->deathOwn);
+            }
+
+            $player->score = $basic
+                + ($player->shots * $game->scoring->shot)
+                + $player->scoreMines
+                + $player->scorePowers
+                + $player->scorePenalty
+                + $player->scoreAccuracy
+                + $player->scoreVip
+                + $player->scoreActivity
+                + $player->scoreEncouragement
+                + $player->scoreKnockout
+                + $player->scoreReality
+                + $player->scoreBonus;
+        }
+    }
+
+    /**
+     * Award a bonus on top of the score of a player.
+     *
+     * An EVO-6 team keeps the sum of its players' scores.
+     * (EVO-5 team scores are left as the console reports them.)
+     *
+     * @template G of Game
+     * @template T of Team
+     * @param  G  $game
+     * @param  LaserMaxxPlayer<G, T>  $player
+     */
+    protected function addScoreBonus(GameInterface $game, LaserMaxxPlayer $player, int $bonus): void {
+        $player->scoreBonus += $bonus;
+        $player->score += $bonus;
+        if ($game instanceof Evo6Game && $player->team !== null) {
+            $player->team->score += $bonus;
         }
     }
 }

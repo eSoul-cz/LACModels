@@ -50,11 +50,10 @@ class Survival extends Deathmatch implements CustomResultsMode, ModifyScoresMode
      * @return void
      */
     public function modifyResults(GameInterface $game): void {
-        // Add 1000 score to surviving players
+        // Add 1000 score to surviving players (never twice: a player that has the bonus keeps it)
         foreach ($game->players as $player) {
-            if ($player->ammoRest > 0 && $player->getRemainingLives() > 0) {
-                $player->scoreBonus += 1000;
-                $player->score += 1000;
+            if ($player->scoreBonus === 0 && $player->ammoRest > 0 && $player->getRemainingLives() > 0) {
+                $this->addScoreBonus($game, $player, 1000);
             }
             $player->ammoRest = max($game->ammo - $player->shots, 0);
         }

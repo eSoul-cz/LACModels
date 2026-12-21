@@ -25,10 +25,10 @@ class SensorTag extends Deathmatch implements ModifyScoresMode
      * @return void
      */
     public function modifyResults(GameInterface $game): void {
+        // The players that already have the bonus keep it (it is never added twice)
         foreach ($game->players as $player) {
-            if ($player->getRemainingLives() > 0) {
-                $player->scoreBonus += 1000;
-                $player->score += 1000;
+            if ($player->scoreBonus === 0 && $player->getRemainingLives() > 0) {
+                $this->addScoreBonus($game, $player, 1000);
             }
         }
     }
