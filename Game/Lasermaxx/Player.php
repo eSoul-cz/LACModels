@@ -90,7 +90,8 @@ abstract class Player extends \App\GameModels\Game\Player implements LaserMaxxPl
             $model = $this->getRegressionCalculator()->getDeathsModel($type, $this->game->mode);
             return $this->calculateHitDeathModel($type, $model);
         } catch (InsufficientRegressionDataException $e) {
-            $this->getLogger()->exception($e);
+            $this->getLogger()->error('Thrown Exception (' . $e->getCode() . '): ' . $e->getMessage());
+            $this->getLogger()->debug($e->getTraceAsString());
             return parent::getExpectedAverageDeathCount();
         }
     }
@@ -153,7 +154,8 @@ abstract class Player extends \App\GameModels\Game\Player implements LaserMaxxPl
                 $model,
             );
         } catch (InsufficientRegressionDataException $e) {
-            $this->getLogger()->exception($e);
+            $this->getLogger()->error('Thrown Exception (' . $e->getCode() . '): ' . $e->getMessage());
+            $this->getLogger()->debug($e->getTraceAsString());
             return 0.0;
         }
     }
@@ -223,7 +225,8 @@ abstract class Player extends \App\GameModels\Game\Player implements LaserMaxxPl
                 $model,
             );
         } catch (InsufficientRegressionDataException $e) {
-            $this->getLogger()->exception($e);
+            $this->getLogger()->error('Thrown Exception (' . $e->getCode() . '): ' . $e->getMessage());
+            $this->getLogger()->debug($e->getTraceAsString());
             return 0.0;
         }
     }
@@ -301,7 +304,8 @@ abstract class Player extends \App\GameModels\Game\Player implements LaserMaxxPl
             $model = $this->getRegressionCalculator()->getHitsModel($type, $this->game->mode);
             return $this->calculateHitDeathModel($type, $model);
         } catch (InsufficientRegressionDataException $e) {
-            $this->getLogger()->exception($e);
+            $this->getLogger()->error('Thrown Exception (' . $e->getCode() . '): ' . $e->getMessage());
+            $this->getLogger()->debug($e->getTraceAsString());
             return parent::getExpectedAverageHitCount();
         }
     }
