@@ -11,7 +11,6 @@ use App\GameModels\Game\Lasermaxx\Game;
 use App\GameModels\Game\Lasermaxx\Player as LaserMaxxPlayer;
 use App\GameModels\Game\Lasermaxx\Team;
 use Lsr\Lg\Results\Interface\Models\GameInterface;
-use Lsr\Lg\Results\Interface\Models\ModifyScoresMode;
 use Throwable;
 
 /**
@@ -28,9 +27,10 @@ trait LaserMaxxScores
         parent::recalculateScores($game);
 
         // EVO-6: award the mode's bonus to players that do not have it yet (e.g. after the game mode was changed).
-        // Players that already have their bonus (scoreBonus) keep it, so it is never added twice.
-        if ($game instanceof Evo6Game && $this instanceof ModifyScoresMode) {
-            $this->modifyResults($game);
+        // Players that already have their bonus (scoreBonus) keep it, so it is never added twice. Only the bonus is
+        // awarded: the rest of the import's result modification (the remaining ammo) is not repeated.
+        if ($game instanceof Evo6Game && $this instanceof ScoreBonusMode) {
+            $this->awardScoreBonus($game);
         }
     }
 
@@ -83,7 +83,7 @@ trait LaserMaxxScores
      * The score the mode awards on top (`scoreBonus`) is kept; a mode that awards nothing resets it.
      */
     private function recalculateScoresPlayersEvo6(Evo6Game $game): void {
-        $awardsBonus = $this instanceof ModifyScoresMode;
+        $awardsBonus = $this instanceof ScoreBonusMode;
 
         /** @var Evo6Player $player */
         foreach ($game->players as $player) {
