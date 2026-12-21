@@ -28,6 +28,7 @@ class Game extends \App\GameModels\Game\Lasermaxx\Game implements Evo6GameInterf
 	public const string   TABLE             = 'evo6_games';
 	protected const array IMPORT_PROPERTIES = [
 		'resultsFile',
+		'timing',
 		'fileTime',
 		'modeName',
 		'importTime',

@@ -34,6 +34,7 @@ class Game extends \App\GameModels\Game\Lasermaxx\Game implements Evo5GameInterf
 	public const string   TABLE             = 'evo5_games';
 	protected const array IMPORT_PROPERTIES = [
 		'resultsFile',
+		'timing',
 		'fileTime',
 		'modeName',
 		'importTime',
