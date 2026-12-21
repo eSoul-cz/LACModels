@@ -321,7 +321,6 @@ abstract class Game extends BaseModel implements GameInterface
 				break;
 			case 'hitsOwn':
 			case 'deathsOwn':
-				/* @phpstan-ignore-next-line */
 				$query->addFilter(new CollectionCompareFilter($property, Comparison::GREATER, 0));
 			default:
 				$query->desc();
@@ -532,7 +531,7 @@ abstract class Game extends BaseModel implements GameInterface
 	}
 
 	public function update(): bool {
-		$this->getLogger()->debug(json_encode(new \Exception()->getTrace()), ['group' => $this->group]);
+		$this->getLogger()->debug((string) json_encode(new \Exception()->getTrace()), ['group' => $this->group]);
 		return parent::update();
 	}
 
@@ -595,13 +594,17 @@ abstract class Game extends BaseModel implements GameInterface
 		return $this->end !== null;
 	}
 
+	public function isEnded(): bool {
+		return $this->isFinished();
+	}
+
 	/**
 	 * @return float
 	 */
 	public function getAverageKd(): float {
 		try {
 			/** @var float[] $kds */
-			$kds = $this->players->query()->map(fn(Player $player) => $player->getKd())->get();
+			$kds = $this->players->query()->map(fn(Player $player) => $player->getKd());
 		} catch (ValidationException|DirectoryCreationException) {
 			return 1;
 		}

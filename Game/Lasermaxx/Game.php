@@ -10,7 +10,10 @@ use Lsr\Lg\Results\LaserMaxx\LaserMaxxGameInterface;
 use Lsr\Lg\Results\LaserMaxx\VipSettings;
 use Lsr\Lg\Results\LaserMaxx\ZombieSettings;
 use Lsr\ObjectValidation\Exceptions\ValidationException;
+use DateTimeInterface;
 use Lsr\Orm\Attributes\Instantiate;
+use Lsr\Orm\Attributes\JsonExclude;
+use Lsr\Orm\Attributes\NoDB;
 use OpenApi\Attributes as OA;
 
 /**
@@ -77,6 +80,11 @@ abstract class Game extends \App\GameModels\Game\Game implements LaserMaxxGameIn
 	public VipSettings $vipSettings;
 
     protected bool $minesOn;
+
+    #[NoDB, JsonExclude]
+    public ?DateTimeInterface $playEnd = null;
+    #[NoDB, JsonExclude]
+    public ?DateTimeInterface $realEnd = null;
 
     /**
      * @return string[]
@@ -179,5 +187,9 @@ abstract class Game extends \App\GameModels\Game\Game implements LaserMaxxGameIn
             return null;
         }
         return parent::getBestPlayer($property);
+    }
+
+    public function isEnded() : bool {
+        return $this->isFinished() || ($this->realEnd !== null && $this->realEnd->getTimestamp() < time());
     }
 }
