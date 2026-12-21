@@ -92,6 +92,7 @@ abstract class Game extends BaseModel implements GameInterface
 	public const array    CACHE_TAGS        = ['games'];
 	protected const array IMPORT_PROPERTIES = [
 		'resultsFile',
+		'timing',
 		'fileTime',
 		'modeName',
 		'importTime',

@@ -26,6 +26,7 @@ abstract class Game extends \App\GameModels\Game\Game implements LaserMaxxGameIn
 {
 	protected const array IMPORT_PROPERTIES = [
 		'resultsFile',
+		'timing',
 		'fileTime',
 		'modeName',
 		'importTime',
