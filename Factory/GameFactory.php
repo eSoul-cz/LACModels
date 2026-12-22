@@ -146,7 +146,7 @@ class GameFactory implements FactoryInterface
     /**
      * Forget the cached list of supported systems.
      *
-     * @see \App\GameModels\StaticCache
+     * Called by StaticCache::clear().
      */
     public static function clearStaticCache(): void {
         self::$supportedSystems = null;

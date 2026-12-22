@@ -29,7 +29,7 @@ class GameModeFactory implements FactoryInterface
     /**
      * Forget the cached game mode classes.
      *
-     * @see \App\GameModels\StaticCache
+     * Called by StaticCache::clear().
      */
     public static function clearStaticCache(): void {
         self::$gameModeClasses = [];

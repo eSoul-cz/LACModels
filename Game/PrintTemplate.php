@@ -34,7 +34,7 @@ class PrintTemplate extends BaseModel
     /**
      * Forget the templates cached by their slug.
      *
-     * @see \App\GameModels\StaticCache
+     * Called by StaticCache::clear().
      */
     public static function clearStaticCache(): void {
         self::$slugCache = [];

@@ -80,7 +80,7 @@ final class StaticCacheTest extends TestCase
             }
             $class = 'App\\GameModels\\' . str_replace('/', '\\', substr($path, strlen($root) + 1, -4));
             try {
-                if (!class_exists($class)) { // traits, interfaces and enums have no state of their own
+                if ( ! class_exists($class)) { // traits, interfaces and enums have no state of their own
                     continue;
                 }
                 $reflection = new ReflectionClass($class);

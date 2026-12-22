@@ -307,7 +307,7 @@ abstract class Game extends BaseModel implements GameInterface
     /**
      * Forget the cached code prefix and the resolved game data extensions.
      *
-     * @see \App\GameModels\StaticCache
+     * Called by StaticCache::clear().
      */
     public static function clearStaticCache(): void {
         self::$codePrefix = null;

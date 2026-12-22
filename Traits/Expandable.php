@@ -83,7 +83,7 @@ trait Expandable
     /**
      * Forget the resolved extensions, so the next call of {@see self::getExtensions()} resolves them again.
      *
-     * @see \App\GameModels\StaticCache
+     * Called by StaticCache::clear().
      */
     public static function clearStaticCache(): void {
         static::$extensions = null;

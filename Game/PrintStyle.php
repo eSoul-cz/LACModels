@@ -139,7 +139,7 @@ class PrintStyle extends BaseModel
     /**
      * Forget that the CSS variables of the print style were already rendered.
      *
-     * @see \App\GameModels\StaticCache
+     * Called by StaticCache::clear().
      */
     public static function clearStaticCache(): void {
         self::$gotVars = false;

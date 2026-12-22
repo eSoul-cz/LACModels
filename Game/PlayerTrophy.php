@@ -61,7 +61,7 @@ class PlayerTrophy
     /**
      * Forget the trophy names loaded for the languages of previous requests.
      *
-     * @see \App\GameModels\StaticCache
+     * Called by StaticCache::clear().
      */
     public static function clearStaticCache(): void {
         self::$fields = [];
