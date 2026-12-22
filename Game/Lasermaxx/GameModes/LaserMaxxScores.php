@@ -26,10 +26,10 @@ trait LaserMaxxScores
     public function recalculateScores(GameInterface $game): void {
         parent::recalculateScores($game);
 
-        // EVO-6: award the mode's bonus to players that do not have it yet (e.g. after the game mode was changed).
+        // Award the mode's bonus to players that do not have it yet (e.g. after the game mode was changed).
         // Players that already have their bonus (scoreBonus) keep it, so it is never added twice. Only the bonus is
         // awarded: the rest of the import's result modification (the remaining ammo) is not repeated.
-        if ($game instanceof Evo6Game && $this instanceof ScoreBonusMode) {
+        if ($this instanceof ScoreBonusMode) {
             $this->awardScoreBonus($game);
         }
     }
@@ -57,8 +57,11 @@ trait LaserMaxxScores
                 // Sum mine deaths score
                 $player->scoreMines = $player->minesHits * $game->scoring->hitPod;
 
-                // Reset score
+                // Reset score; the bonus of the game mode is kept, a bonus the mode does not award is dropped
                 $player->score = 0;
+                if ( ! ($this instanceof ScoreBonusMode)) {
+                    $player->scoreBonus = 0;
+                }
 
                 // Add score for hits
                 /** @phpstan-ignore method.alreadyNarrowedType */
@@ -69,7 +72,7 @@ trait LaserMaxxScores
                 }
 
                 // Add score for other stuff
-                $player->score += ($player->shots * $game->scoring->shot) + $player->scoreMines + $player->scorePowers;
+                $player->score += ($player->shots * $game->scoring->shot) + $player->scoreMines + $player->scorePowers + $player->scoreBonus;
             }
         } catch (Throwable) {
         }
@@ -119,8 +122,7 @@ trait LaserMaxxScores
     /**
      * Award a bonus on top of the score of a player.
      *
-     * An EVO-6 team keeps the sum of its players' scores.
-     * (EVO-5 team scores are left as the console reports them.)
+     * A team scores the sum of its players' scores, so the bonus goes to the team as well.
      *
      * @template G of Game
      * @template T of Team
@@ -130,7 +132,7 @@ trait LaserMaxxScores
     protected function addScoreBonus(GameInterface $game, LaserMaxxPlayer $player, int $bonus): void {
         $player->scoreBonus += $bonus;
         $player->score += $bonus;
-        if ($game instanceof Evo6Game && $player->team !== null) {
+        if ($player->team !== null) {
             $player->team->score += $bonus;
         }
     }
