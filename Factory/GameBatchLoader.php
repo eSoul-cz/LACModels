@@ -126,7 +126,7 @@ final class GameBatchLoader
 		$playersByClass = [];
 		foreach ($games as $game) {
 			foreach ($game->players as $player) {
-				if (!empty($player->hitPlayers) || $player->id === null) {
+				if ($player->hitsLoaded || !empty($player->hitPlayers) || $player->id === null) {
 					continue;
 				}
 				$playersByClass[$player::class][$player->id] = $player;
@@ -147,6 +147,7 @@ final class GameBatchLoader
 					foreach ($hits[$playerId] ?? [] as $row) {
 						$players[$playerId]->addHits($playerClass::get((int) $row->id_target), (int) $row->count);
 					}
+					$players[$playerId]->hitsLoaded = true;
 				}
 			}
 		}

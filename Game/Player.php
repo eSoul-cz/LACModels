@@ -30,6 +30,7 @@ use Lsr\ObjectValidation\Attributes\Required;
 use Lsr\ObjectValidation\Attributes\StringLength;
 use Lsr\ObjectValidation\Exceptions\ValidationException;
 use Lsr\Orm\Attributes\Factory;
+use Lsr\Orm\Attributes\JsonExclude;
 use Lsr\Orm\Attributes\NoDB;
 use Lsr\Orm\Attributes\PrimaryKey;
 use Lsr\Orm\Attributes\Relations\ManyToOne;
@@ -102,6 +103,13 @@ abstract class Player extends BaseModel implements PlayerInterface
 	/** @var PlayerHit[] */
 	#[NoDB]
 	public ?array $hitPlayers = [];
+
+	/**
+	 * The hit matrix of this player was read from the database (it may be empty: a player without hits), so
+	 * {@see self::getHitsPlayers()} does not read it again.
+	 */
+	#[NoDB, JsonExclude]
+	public bool $hitsLoaded = false;
 
 	/** @var T|null */
 	#[ManyToOne(class: Team::class, foreignKey: 'id_team')]
@@ -460,7 +468,7 @@ abstract class Player extends BaseModel implements PlayerInterface
 	 * @throws ValidationException
 	 */
 	public function getHitsPlayers(): array {
-		if (empty($this->hitPlayers)) {
+		if (empty($this->hitPlayers) && !$this->hitsLoaded) {
 			return $this->loadHits();
 		}
 		return $this->hitPlayers;
@@ -480,6 +488,7 @@ abstract class Player extends BaseModel implements PlayerInterface
 		foreach ($hits as $row) {
 			$this->addHits($this::get($row->id_target), $row->count);
 		}
+		$this->hitsLoaded = true;
 		return $this->hitPlayers;
 	}
 
