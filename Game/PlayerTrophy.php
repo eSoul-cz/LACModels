@@ -60,6 +60,15 @@ class PlayerTrophy
 	}
 
 	/**
+	 * Forget the trophy names loaded for the languages of previous requests.
+	 *
+	 * Called by StaticCache::clear().
+	 */
+	public static function clearStaticCache(): void {
+		self::$fields = [];
+	}
+
+	/**
 	 * Get all available trophies
 	 *
 	 * @return array{name:string,description:string,icon:string}[]

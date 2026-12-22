@@ -38,6 +38,17 @@ final class GameBatchLoader
 	private static array $playerRowsByTeam = [];
 
 	/**
+	 * Forget the rows preloaded for games that were never constructed (a request that failed half way).
+	 *
+	 * Called by StaticCache::clear().
+	 */
+	public static function clearStaticCache() : void {
+		self::$teamRows = [];
+		self::$playerRowsByGame = [];
+		self::$playerRowsByTeam = [];
+	}
+
+	/**
 	 * @param class-string<Team> $teamClass
 	 *
 	 * @return list<Row>|null Rows of the teams of the game, `null` when the game was not preloaded
