@@ -6,6 +6,7 @@ namespace App\GameModels\Factory;
 
 use App\Core\App;
 use App\GameModels\Game\Game;
+use App\GameModels\StaticCache;
 use DateTime;
 use DateTimeInterface;
 use Dibi\Row;
@@ -146,7 +147,7 @@ class GameFactory implements FactoryInterface
     /**
      * Forget the cached list of supported systems.
      *
-     * Called by StaticCache::clear().
+     * @see StaticCache
      */
     public static function clearStaticCache(): void {
         self::$supportedSystems = null;

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\GameModels\Traits;
 
 use App\Core\App;
+use App\GameModels\StaticCache;
 use LAC\Modules\Core\GameDataExtensionInterface;
 use Lsr\Orm\Model;
 
@@ -82,8 +83,10 @@ trait Expandable
 
     /**
      * Forget the resolved extensions, so the next call of {@see self::getExtensions()} resolves them again.
+     * `Game` overrides this method and calls the trait one through its alias `clearExtensionsCache()`: {@see StaticCache::clear()}
+     * reaches `Game` through `Game::clearStaticCache()`, `Player` and `Team` directly.
      *
-     * Called by StaticCache::clear().
+     * @see StaticCache
      */
     public static function clearStaticCache(): void {
         static::$extensions = null;

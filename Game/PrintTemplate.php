@@ -9,6 +9,7 @@ declare(strict_types=1);
 namespace App\GameModels\Game;
 
 use App\GameModels\Game\Enums\PrintOrientation;
+use App\GameModels\StaticCache;
 use App\Models\BaseModel;
 use Lsr\Orm\Attributes\PrimaryKey;
 
@@ -34,7 +35,7 @@ class PrintTemplate extends BaseModel
     /**
      * Forget the templates cached by their slug.
      *
-     * Called by StaticCache::clear().
+     * @see StaticCache
      */
     public static function clearStaticCache(): void {
         self::$slugCache = [];
