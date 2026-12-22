@@ -410,12 +410,70 @@ class GameFactory implements FactoryInterface
 		Timer::startIncrementing('factory.game');
 		$gameRow = self::queryGames()->where('[code] = %s', $code)->cacheTags('games/' . $code)->fetchDto(MinimalGameRow::class);
 		if (isset($gameRow)) {
+			GameBatchLoader::preload([$gameRow]); // teams and players of the game and its teams in a fixed number of queries
 			/** @noinspection PhpUndefinedFieldInspection */
 			/** @var Game|null $game */
 			$game = self::getById($gameRow->id_game, ['system' => $gameRow->system]);
 		}
 		Timer::stop('factory.game');
 		return $game;
+	}
+
+	/**
+	 * Get games by their unique codes with a constant number of queries (see {@see GameBatchLoader}).
+	 *
+	 * @param string[] $codes
+	 *
+	 * @return array<string, Game> Games keyed by code, in the order of `$codes`. Unknown codes are missing.
+	 * @throws Throwable
+	 */
+	public static function getByCodes(array $codes): array {
+		$codes = array_values(array_unique($codes));
+		if (empty($codes)) {
+			return [];
+		}
+		Timer::startIncrementing('factory.game');
+		/** @var MinimalGameRow[] $rows */
+		$rows = [];
+		foreach (array_chunk($codes, 500) as $chunk) {
+			array_push(
+				$rows,
+				...self::queryGames()->where('[code] IN %in', $chunk)->fetchAllDto(MinimalGameRow::class, cache: false)
+			);
+		}
+		$games = self::getByRows($rows);
+		$ordered = [];
+		foreach ($codes as $code) {
+			if (isset($games[$code])) {
+				$ordered[$code] = $games[$code];
+			}
+		}
+		Timer::stop('factory.game');
+		return $ordered;
+	}
+
+	/**
+	 * Get the games of rows of {@see self::queryGames()} (or any rows with the system, id and code of a game) with a
+	 * constant number of queries (see {@see GameBatchLoader}).
+	 *
+	 * @param iterable<Row|MinimalGameRow|\App\Models\DataObjects\Game\PlayerGamesGame> $rows Rows with the `system`, `id_game` and `code`
+	 *
+	 * @return array<string, Game> Games keyed by code, in the order of the rows
+	 * @throws Throwable
+	 */
+	public static function getByRows(iterable $rows): array {
+		if (!is_array($rows)) {
+			$rows = iterator_to_array($rows, false);
+		}
+		GameBatchLoader::preload($rows);
+		$games = [];
+		foreach ($rows as $row) {
+			$game = self::getById((int) $row->id_game, ['system' => (string) $row->system]);
+			if (isset($game)) {
+				$games[(string) $row->code] = $game;
+			}
+		}
+		return $games;
 	}
 
 	/**
