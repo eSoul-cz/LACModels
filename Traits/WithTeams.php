@@ -2,6 +2,7 @@
 
 namespace App\GameModels\Traits;
 
+use App\GameModels\Factory\GameBatchLoader;
 use App\GameModels\Game\Game;
 use App\GameModels\Game\Team;
 use InvalidArgumentException;
@@ -87,16 +88,17 @@ trait WithTeams
 		/** @var class-string<T> $className */
 		$className = preg_replace('/(.+)Game$/', '${1}Team', get_class($this));
 		$primaryKey = $className::getPrimaryKey();
-		$rows = DB::select($className::TABLE, '*')
-		          ->where('%n = %i', $this::getPrimaryKey(), $this->id)
-		          ->cacheTags(
-			          'games/' . $this::SYSTEM . '/' . $this->id,
-			          'games/' . $this::SYSTEM . '/' . $this->id . '/teams',
-			          'games/' . $this->start?->format('Y-m-d'),
-			          'teams',
-			          'teams/' . $this::SYSTEM
-		          )
-		          ->fetchAll();
+		$rows = GameBatchLoader::takeTeamRows($className, $this->id)
+			?? DB::select($className::TABLE, '*')
+			     ->where('%n = %i', $this::getPrimaryKey(), $this->id)
+			     ->cacheTags(
+				     'games/' . $this::SYSTEM . '/' . $this->id,
+				     'games/' . $this::SYSTEM . '/' . $this->id . '/teams',
+				     'games/' . $this->start?->format('Y-m-d'),
+				     'teams',
+				     'teams/' . $this::SYSTEM
+			     )
+			     ->fetchAll();
 		foreach ($rows as $row) {
 			/** @var T $team */
 			$team = new $className($row->$primaryKey, $row);

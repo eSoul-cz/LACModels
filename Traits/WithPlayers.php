@@ -6,6 +6,7 @@
 
 namespace App\GameModels\Traits;
 
+use App\GameModels\Factory\GameBatchLoader;
 use App\GameModels\Game\Game;
 use App\GameModels\Game\Player;
 use App\GameModels\Game\Team;
@@ -98,7 +99,9 @@ trait WithPlayers
 				'teams/' . $this::SYSTEM . '/' . $this->id . '/players'
 			);
 		}
-		$rows = $query->fetchAll();
+		$rows = ($this instanceof Game
+			? GameBatchLoader::takePlayerRowsOfGame($className, $this->id)
+			: GameBatchLoader::takePlayerRowsOfTeam($className, $this->id)) ?? $query->fetchAll();
 		foreach ($rows as $row) {
 			/** @var P $player */
 			$player = $className::get($row->$primaryKey, $row);

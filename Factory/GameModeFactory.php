@@ -10,6 +10,8 @@ use App\GameModels\DataObjects\BaseGameModeRow;
 use App\GameModels\Game\GameModes\AbstractMode;
 use App\Models\System;
 use App\Models\SystemType;
+use Dibi\Row;
+use Lsr\Db\DB;
 use Lsr\Helpers\Tools\Timer;
 use Lsr\Lg\Results\Enums\GameModeType;
 use Lsr\Orm\Exceptions\ModelNotFoundException;
@@ -27,6 +29,8 @@ class GameModeFactory implements FactoryInterface
 {
 	/** @var array<string, class-string<AbstractMode>> */
 	private static array $gameModeClasses = [];
+	/** @var array<int, Row> Rows of the modes {@see self::getAll()} is constructing, by mode id */
+	private static array $prefetchedRows = [];
 
 	/**
 	 * @param int                   $id
@@ -244,6 +248,9 @@ class GameModeFactory implements FactoryInterface
 		$args = [];
 		if (isset($mode)) {
 			$args[] = $mode->id_mode;
+			if (isset(self::$prefetchedRows[$mode->id_mode])) {
+				$args[] = self::$prefetchedRows[$mode->id_mode];
+			}
 		}
 		/** @var AbstractMode $mode */
 		$mode = new $class(...$args);
@@ -337,12 +344,30 @@ class GameModeFactory implements FactoryInterface
 			$query->public($options['public']);
 		}
 		$modes = [];
+		$rows = [];
 		foreach ($query->get() as $mode) {
-			$rowSystem = $system;
-			if ($rowSystem === null && $mode->systems !== null) {
-				$rowSystem = $mode->systems;
+			$rows[] = $mode;
+		}
+		// The mode models are constructed from these rows, so they do not load themselves one by one
+		self::$prefetchedRows = [];
+		if (!empty($rows)) {
+			$modeRows = DB::select('game_modes', '*')
+			              ->where('[id_mode] IN %in', array_map(static fn(BaseGameModeRow $mode) => $mode->id_mode, $rows))
+			              ->fetchAll(cache: false);
+			foreach ($modeRows as $modeRow) {
+				self::$prefetchedRows[(int) $modeRow->id_mode] = $modeRow;
 			}
-			$modes[] = self::findModeObject($rowSystem, $mode, $mode->type);
+		}
+		try {
+			foreach ($rows as $mode) {
+				$rowSystem = $system;
+				if ($rowSystem === null && $mode->systems !== null) {
+					$rowSystem = $mode->systems;
+				}
+				$modes[] = self::findModeObject($rowSystem, $mode, $mode->type);
+			}
+		} finally {
+			self::$prefetchedRows = [];
 		}
 		return $modes;
 	}
