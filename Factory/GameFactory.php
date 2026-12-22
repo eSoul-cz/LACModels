@@ -32,8 +32,8 @@ use Throwable;
  */
 class GameFactory implements FactoryInterface
 {
-    /** @var string[] */
-    private static array $supportedSystems;
+    /** @var string[]|null */
+    private static ?array $supportedSystems = null;
 
     /**
      * Get the last played game
@@ -125,6 +125,15 @@ class GameFactory implements FactoryInterface
         }
 		/** @phpstan-ignore return.type */
         return self::$supportedSystems;
+    }
+
+    /**
+     * Forget the cached list of supported systems.
+     *
+     * Called by StaticCache::clear().
+     */
+    public static function clearStaticCache(): void {
+        self::$supportedSystems = null;
     }
 
 	/**

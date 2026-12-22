@@ -33,6 +33,16 @@ class GameModeFactory implements FactoryInterface
 	private static array $prefetchedRows = [];
 
 	/**
+	 * Forget the cached game mode classes and the rows of an unfinished {@see self::getAll()}.
+	 *
+	 * Called by StaticCache::clear().
+	 */
+	public static function clearStaticCache(): void {
+		self::$gameModeClasses = [];
+		self::$prefetchedRows = [];
+	}
+
+	/**
 	 * @param int                   $id
 	 * @param array{system?:string} $options
 	 *

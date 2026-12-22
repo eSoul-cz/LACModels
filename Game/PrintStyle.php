@@ -133,4 +133,13 @@ class PrintStyle extends BaseModel
         self::$gotVars = true;
         return $return;
     }
+
+    /**
+     * Forget that the CSS variables of the print style were already rendered.
+     *
+     * Called by StaticCache::clear().
+     */
+    public static function clearStaticCache() : void {
+        self::$gotVars = false;
+    }
 }
