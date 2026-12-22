@@ -10,8 +10,8 @@ use Lsr\Orm\Model;
 
 trait Expandable
 {
-    /** @var GameDataExtensionInterface[] */
-    protected static array $extensions;
+    /** @var GameDataExtensionInterface[]|null Extensions resolved from the container (per class using the trait) */
+    protected static ?array $extensions = null;
 
     /** @var array<string, list<callable(Model $model, mixed ...$args):void>> */
     protected array $hooks = [];
@@ -78,6 +78,15 @@ trait Expandable
             }
         }
         return static::$extensions;
+    }
+
+    /**
+     * Forget the resolved extensions, so the next call of {@see self::getExtensions()} resolves them again.
+     *
+     * @see \App\GameModels\StaticCache
+     */
+    public static function clearStaticCache(): void {
+        static::$extensions = null;
     }
 
     protected function extensionSave(): bool {

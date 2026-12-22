@@ -27,6 +27,15 @@ class GameModeFactory implements FactoryInterface
     private static array $gameModeClasses = [];
 
     /**
+     * Forget the cached game mode classes.
+     *
+     * @see \App\GameModels\StaticCache
+     */
+    public static function clearStaticCache(): void {
+        self::$gameModeClasses = [];
+    }
+
+    /**
      * @param  int  $id
      * @param  array{system?:string}  $options
      *
