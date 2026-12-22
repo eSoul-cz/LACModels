@@ -98,6 +98,18 @@ abstract class Game extends \App\GameModels\Game\Game implements LaserMaxxGameIn
     }
 
     /**
+     * Take back the score bonus the game mode awarded to the players.
+     *
+     * For a game switched to another game mode: the next recalculation of the scores leaves the bonus out and the new
+     * game mode awards its own, decided from the saved data of the game (a recalculation alone keeps the bonus).
+     */
+    public function dropScoreBonus(): void {
+        foreach ($this->players as $player) {
+            $player->scoreBonus = 0;
+        }
+    }
+
+    /**
      * @return array<string,string>
      */
     public function getBestsFields(): array {
