@@ -13,6 +13,7 @@ use App\Exceptions\GameModeNotFoundException;
 use App\GameModels\Factory\GameFactory;
 use App\GameModels\Factory\GameModeFactory;
 use App\GameModels\Game\GameModes\AbstractMode;
+use App\GameModels\StaticCache;
 use App\GameModels\Traits\Expandable;
 use App\GameModels\Traits\WithPlayers;
 use App\GameModels\Traits\WithTeams;
@@ -307,7 +308,7 @@ abstract class Game extends BaseModel implements GameInterface
     /**
      * Forget the cached code prefix and the resolved game data extensions.
      *
-     * @see \App\GameModels\StaticCache
+     * @see StaticCache
      */
     public static function clearStaticCache(): void {
         self::$codePrefix = null;
