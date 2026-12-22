@@ -6,6 +6,7 @@ namespace App\GameModels\Factory;
 
 use App\Exceptions\GameModeNotFoundException;
 use App\GameModels\Game\GameModes\AbstractMode;
+use App\GameModels\StaticCache;
 use App\Models\System;
 use Dibi\Row;
 use Lsr\Db\DB;
@@ -25,6 +26,15 @@ class GameModeFactory implements FactoryInterface
 {
     /** @var array<string, class-string<AbstractMode>> */
     private static array $gameModeClasses = [];
+
+    /**
+     * Forget the cached game mode classes.
+     *
+     * @see StaticCache
+     */
+    public static function clearStaticCache(): void {
+        self::$gameModeClasses = [];
+    }
 
     /**
      * @param  int  $id

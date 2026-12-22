@@ -9,6 +9,7 @@ declare(strict_types=1);
 namespace App\GameModels\Game;
 
 use App\Core\App;
+use App\GameModels\StaticCache;
 use Lsr\Logging\Exceptions\DirectoryCreationException;
 use Lsr\ObjectValidation\Exceptions\ValidationException;
 use Throwable;
@@ -56,6 +57,15 @@ class PlayerTrophy
     ) {
         $this->solo = $player->game->mode?->isSolo() ?? false;
         self::getFields(); // Initialize fields array
+    }
+
+    /**
+     * Forget the trophy names loaded for the languages of previous requests.
+     *
+     * @see StaticCache
+     */
+    public static function clearStaticCache(): void {
+        self::$fields = [];
     }
 
     /**

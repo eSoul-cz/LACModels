@@ -9,6 +9,7 @@ declare(strict_types=1);
 namespace App\GameModels\Game;
 
 use App\GameModels\Game\Enums\PrintOrientation;
+use App\GameModels\StaticCache;
 use App\Models\BaseModel;
 use Lsr\Orm\Attributes\PrimaryKey;
 
@@ -29,5 +30,14 @@ class PrintTemplate extends BaseModel
     public static function getBySlug(string $slug): ?PrintTemplate {
         self::$slugCache[$slug] ??= static::query()->where('slug = %s', $slug)->first();
         return self::$slugCache[$slug];
+    }
+
+    /**
+     * Forget the templates cached by their slug.
+     *
+     * @see StaticCache
+     */
+    public static function clearStaticCache(): void {
+        self::$slugCache = [];
     }
 }

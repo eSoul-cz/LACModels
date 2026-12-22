@@ -5,13 +5,14 @@ declare(strict_types=1);
 namespace App\GameModels\Traits;
 
 use App\Core\App;
+use App\GameModels\StaticCache;
 use LAC\Modules\Core\GameDataExtensionInterface;
 use Lsr\Orm\Model;
 
 trait Expandable
 {
-    /** @var GameDataExtensionInterface[] */
-    protected static array $extensions;
+    /** @var GameDataExtensionInterface[]|null Extensions resolved from the container (per class using the trait) */
+    protected static ?array $extensions = null;
 
     /** @var array<string, list<callable(Model $model, mixed ...$args):void>> */
     protected array $hooks = [];
@@ -78,6 +79,17 @@ trait Expandable
             }
         }
         return static::$extensions;
+    }
+
+    /**
+     * Forget the resolved extensions, so the next call of {@see self::getExtensions()} resolves them again.
+     * `Game` overrides this method and calls the trait one through its alias `clearExtensionsCache()`: {@see StaticCache::clear()}
+     * reaches `Game` through `Game::clearStaticCache()`, `Player` and `Team` directly.
+     *
+     * @see StaticCache
+     */
+    public static function clearStaticCache(): void {
+        static::$extensions = null;
     }
 
     protected function extensionSave(): bool {

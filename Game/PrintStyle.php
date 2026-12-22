@@ -8,6 +8,7 @@ declare(strict_types=1);
 
 namespace App\GameModels\Game;
 
+use App\GameModels\StaticCache;
 use App\Models\BaseModel;
 use App\Tools\Color;
 use Dibi\DateTime;
@@ -134,5 +135,14 @@ class PrintStyle extends BaseModel
         }
         self::$gotVars = true;
         return $return;
+    }
+
+    /**
+     * Forget that the CSS variables of the print style were already rendered.
+     *
+     * @see StaticCache
+     */
+    public static function clearStaticCache(): void {
+        self::$gotVars = false;
     }
 }

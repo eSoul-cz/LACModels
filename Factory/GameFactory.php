@@ -6,6 +6,7 @@ namespace App\GameModels\Factory;
 
 use App\Core\App;
 use App\GameModels\Game\Game;
+use App\GameModels\StaticCache;
 use DateTime;
 use DateTimeInterface;
 use Dibi\Row;
@@ -35,8 +36,8 @@ class GameFactory implements FactoryInterface
         'laserforce' => 'Laserforce',
     ];
 
-    /** @var non-empty-string[] */
-    private static array $supportedSystems;
+    /** @var non-empty-string[]|null */
+    private static ?array $supportedSystems = null;
 
     /**
      * Get game by its unique code
@@ -125,19 +126,31 @@ class GameFactory implements FactoryInterface
      * @return non-empty-string[]
      */
     public static function getSupportedSystems(): array {
-        if ( ! isset(self::$supportedSystems)) {
-            /** @var Config $config */
-            $config = App::getServiceByType(Config::class);
-            /** @var string|null $systems */
-            $systems = $config->getConfig('ENV')['SUPPORTED_SYSTEMS'] ?? null;
-            if ( ! isset($systems)) {
-                // Default config
-                self::$supportedSystems = require ROOT . 'config/supportedSystems.php';
-                return self::$supportedSystems;
-            }
-            self::$supportedSystems = array_filter(array_map('trim', explode(';', $systems)));
+        if (self::$supportedSystems !== null) {
+            return self::$supportedSystems;
         }
-        return self::$supportedSystems;
+        /** @var Config $config */
+        $config = App::getServiceByType(Config::class);
+        /** @var string|null $systems */
+        $systems = $config->getConfig('ENV')['SUPPORTED_SYSTEMS'] ?? null;
+        if ( ! isset($systems)) {
+            // Default config
+            /** @var non-empty-string[] $supported */
+            $supported = require ROOT . 'config/supportedSystems.php';
+        } else {
+            $supported = array_filter(array_map('trim', explode(';', $systems)));
+        }
+        self::$supportedSystems = $supported;
+        return $supported;
+    }
+
+    /**
+     * Forget the cached list of supported systems.
+     *
+     * @see StaticCache
+     */
+    public static function clearStaticCache(): void {
+        self::$supportedSystems = null;
     }
 
     /**
