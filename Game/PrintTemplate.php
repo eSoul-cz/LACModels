@@ -30,4 +30,13 @@ class PrintTemplate extends BaseModel
         self::$slugCache[$slug] ??= static::query()->where('slug = %s', $slug)->first();
         return self::$slugCache[$slug];
     }
+
+    /**
+     * Forget the templates cached by their slug.
+     *
+     * @see \App\GameModels\StaticCache
+     */
+    public static function clearStaticCache(): void {
+        self::$slugCache = [];
+    }
 }

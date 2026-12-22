@@ -82,7 +82,9 @@ abstract class Game extends BaseModel implements GameInterface
 
     /** @use WithTeams<T> */
     use WithTeams;
-    use Expandable;
+    use Expandable {
+        clearStaticCache as private clearExtensionsCache;
+    }
 
     /** @use WithMetaData<GameMeta> */
     use WithMetaData;
@@ -91,7 +93,7 @@ abstract class Game extends BaseModel implements GameInterface
     public const string SYSTEM = '';
 
     public const string DI_TAG = 'gameDataExtension';
-    private static string $codePrefix;
+    private static ?string $codePrefix = null;
 
     #[OA\Property]
     public ?string $resultsFile = null;
@@ -300,6 +302,16 @@ abstract class Game extends BaseModel implements GameInterface
             self::$codePrefix = is_string($prefix) ? $prefix : 'g';
         }
         return self::$codePrefix;
+    }
+
+    /**
+     * Forget the cached code prefix and the resolved game data extensions.
+     *
+     * @see \App\GameModels\StaticCache
+     */
+    public static function clearStaticCache(): void {
+        self::$codePrefix = null;
+        self::clearExtensionsCache();
     }
 
     public function getMusic(): ?MusicMode {
