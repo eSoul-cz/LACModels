@@ -83,6 +83,9 @@ abstract class Player extends BaseModel implements PlayerInterface
 	public const float             KD_SKILL_PENALTY      = 5.0;
 	public const float             ACCURACY_SKILL_WEIGHT = 500.0;
 	public const float             POSITION_SKILL_WEIGHT = 200.0;
+	/** The range of the `skill` column (`smallint`): the computed value has no bounds of its own */
+	public const int               SKILL_MIN             = -32768;
+	public const int               SKILL_MAX             = 32767;
 
 	#[Required]
 	#[StringLength(min: 1, max: 255)]
@@ -189,6 +192,8 @@ abstract class Player extends BaseModel implements PlayerInterface
 		}
 
 		//$this->calculateSkill();
+		// Every computation (import, recalculation, game modes) ends here: an out-of-range value must not stop the game
+		$this->skill = max(self::SKILL_MIN, min(self::SKILL_MAX, $this->skill));
 		return parent::save();
 	}
 
