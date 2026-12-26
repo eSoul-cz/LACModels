@@ -83,6 +83,15 @@ class AbstractMode extends BaseModel implements GameModeInterface
         }
     }
 
+    /**
+     * The values of the `systems` column: arenas store them as `evo5;evo6`, the application writes `evo5,evo6`.
+     *
+     * @return list<string> System types or ids
+     */
+    public static function splitSystems(string $systems): array {
+        return preg_split('/[;,]/', $systems, -1, PREG_SPLIT_NO_EMPTY) ?: [];
+    }
+
     /** @var System[] */
     #[NoDB]
     public array $allowedSystems {
@@ -91,7 +100,7 @@ class AbstractMode extends BaseModel implements GameModeInterface
                 return System::getAll();
             }
             $systems = [];
-            foreach (explode(',', $this->systems) as $system) {
+            foreach (self::splitSystems($this->systems) as $system) {
                 if (is_numeric($system)) {
                     $systems[] = System::get((int) $system);
                     continue;
