@@ -67,8 +67,9 @@ class GameModeFactory implements FactoryInterface
         // Normalize system value
         if (is_string($system)) {
             $systems = AbstractMode::splitSystems($system);
-            if (count($systems) > 1) {
-                $system = $systems;
+            // Also a single value with a separator left over (`evo5;`)
+            if ($systems !== []) {
+                $system = count($systems) === 1 ? $systems[0] : $systems;
             }
         } elseif ($system instanceof System) {
             $system = $system->type->value;
