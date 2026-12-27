@@ -66,9 +66,10 @@ class GameModeFactory implements FactoryInterface
 
         // Normalize system value
         if (is_string($system)) {
-            $systems = explode(',', $system);
-            if (count($systems) > 1) {
-                $system = $systems;
+            $systems = AbstractMode::splitSystems($system);
+            // Also a single value with a separator left over (`evo5;`)
+            if ($systems !== []) {
+                $system = count($systems) === 1 ? $systems[0] : $systems;
             }
         } elseif ($system instanceof System) {
             $system = $system->type->value;
@@ -258,7 +259,8 @@ class GameModeFactory implements FactoryInterface
     ): AbstractMode {
         /** @var Row|null $mode */
         $mode = DB::select('vModesNames', 'id_mode, name, systems')->where('[name] = %s', $modeName)->fetch();
-        if (isset($mode->systems)) {
+        // The asked system decides the class of a mode that has it among its systems
+        if (isset($mode->systems) && ! in_array($system, AbstractMode::splitSystems($mode->systems), true)) {
             $system = $mode->systems;
         }
         return self::findModeObject($system, $mode, $modeType);
