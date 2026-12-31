@@ -6,6 +6,8 @@
 
 namespace App\GameModels\Game;
 
+use App\Services\Game\LegacyBridge\LegacyBridge;
+use Lsr\Orm\ModelQuery;
 use App\GameModels\Factory\TeamFactory;
 use App\GameModels\Traits\SavesRelationsManually;
 use App\GameModels\Traits\WithGame;
@@ -71,10 +73,22 @@ abstract class Team extends BaseModel implements TeamInterface
 	public ?TournamentTeam $tournamentTeam = null;
 
 
+	public static function query(): ModelQuery {
+		return LegacyBridge::query(static::class) ?? parent::query();
+	}
+
+	public function fetch(bool $refresh = false): void {
+		if ($refresh && ($row = LegacyBridge::row($this::TABLE, $this::getPrimaryKey(), $this->id)) !== null) {
+			$this->row = $row;
+			$refresh = false;
+		}
+		parent::fetch($refresh);
+	}
+
 	public function __construct(?int $id = null, ?Row $dbRow = null) {
 		$this->cacheTags[] = 'games/' . $this::SYSTEM;
 		$this->cacheTags[] = 'teams/' . $this::SYSTEM;
-		parent::__construct($id, $dbRow);
+		parent::__construct($id, $dbRow ?? LegacyBridge::row($this::TABLE, $this::getPrimaryKey(), $id));
 	}
 
 	public static function fromImportDto(TeamImportDto $data): static {
@@ -98,7 +112,7 @@ abstract class Team extends BaseModel implements TeamInterface
 	public function save(): bool {
 		try {
 			/** @var int|null $test */
-			$test = DB::select($this::TABLE, $this::getPrimaryKey())->where(
+			$test = LegacyBridge::select($this::TABLE, $this::getPrimaryKey())->where(
 				'id_game = %i && name = %s',
 				$this->game->id,
 				$this->name
@@ -113,7 +127,11 @@ abstract class Team extends BaseModel implements TeamInterface
 			$this->tournamentTeam->save();
 		}
 
-		return parent::save();
+		return LegacyBridge::store()?->saveTeam($this) ?? parent::save();
+	}
+
+	public function delete(): bool {
+		return LegacyBridge::store()?->deleteTeam($this) ?? parent::delete();
 	}
 
 	/**

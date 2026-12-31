@@ -6,6 +6,7 @@
 
 namespace App\GameModels\Game;
 
+use App\Services\Game\LegacyBridge\LegacyBridge;
 use Dibi\Exception;
 use Lsr\Db\DB;
 use Lsr\Helpers\Tools\Timer;
@@ -31,6 +32,10 @@ class PlayerHit implements PlayerHitInterface
      * @return bool
      */
     public function save() : bool {
+        $store = LegacyBridge::store();
+        if ($store !== null) {
+            return $store->saveHits($this->playerShot);
+        }
         Timer::start('player.hits.check');
         $test = DB::select($this::TABLE, '*')->where(
           '[id_player] = %i AND [id_target] = %i',

@@ -2,6 +2,7 @@
 
 namespace App\GameModels\Game\Lasermaxx;
 
+use App\Services\Game\LegacyBridge\LegacyBridge;
 use App\Exceptions\GameModeNotFoundException;
 use App\GameModels\Game\Evo5\Player;
 use App\GameModels\Game\GameModes\AbstractMode;
@@ -120,7 +121,8 @@ abstract class Game extends \App\GameModels\Game\Game implements LaserMaxxGameIn
     }
 
     public function save() : bool {
-        return parent::save() && $this->saveTeams() && $this->savePlayers();
+        // The store of the unified tables writes the whole game in one save
+        return parent::save() && (LegacyBridge::enabled() || ($this->saveTeams() && $this->savePlayers()));
     }
 
     /**

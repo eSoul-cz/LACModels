@@ -2,6 +2,7 @@
 
 namespace App\GameModels\Traits;
 
+use App\Services\Game\LegacyBridge\LegacyBridge;
 use App\GameModels\Factory\GameBatchLoader;
 use App\GameModels\Game\Game;
 use App\GameModels\Game\Team;
@@ -89,7 +90,7 @@ trait WithTeams
 		$className = preg_replace('/(.+)Game$/', '${1}Team', get_class($this));
 		$primaryKey = $className::getPrimaryKey();
 		$rows = GameBatchLoader::takeTeamRows($className, $this->id)
-			?? DB::select($className::TABLE, '*')
+			?? LegacyBridge::select($className::TABLE, '*')
 			     ->where('%n = %i', $this::getPrimaryKey(), $this->id)
 			     ->cacheTags(
 				     'games/' . $this::SYSTEM . '/' . $this->id,

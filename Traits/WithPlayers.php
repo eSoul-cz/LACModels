@@ -6,6 +6,7 @@
 
 namespace App\GameModels\Traits;
 
+use App\Services\Game\LegacyBridge\LegacyBridge;
 use App\GameModels\Factory\GameBatchLoader;
 use App\GameModels\Game\Game;
 use App\GameModels\Game\Player;
@@ -84,7 +85,7 @@ trait WithPlayers
 		$primaryKey = $className::getPrimaryKey();
 		$gameId = $this instanceof Game ? $this->id : $this->game->id;
 		$date = $this instanceof Game ? $this->start?->format('Y-m-d') : $this->game->start?->format('Y-m-d');
-		$query = DB::select($className::TABLE, '*')
+		$query = LegacyBridge::select($className::TABLE, '*')
 		           ->where('%n = %i', $this::getPrimaryKey(), $this->id)
 		           ->cacheTags(
 			           'games/' . $this::SYSTEM . '/' . $gameId,
