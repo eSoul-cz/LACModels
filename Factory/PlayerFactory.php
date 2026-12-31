@@ -2,6 +2,7 @@
 
 namespace App\GameModels\Factory;
 
+use App\Services\Game\LegacyBridge\LegacyBridge;
 use App\GameModels\Game\Player;
 use InvalidArgumentException;
 use Lsr\Db\DB;
@@ -53,7 +54,7 @@ class PlayerFactory implements FactoryInterface
 	 * @return Fluent
 	 */
 	public static function queryPlayersSystem(string $system, array $gameIds = []): Fluent {
-		$q = DB::select(["[{$system}_players]", "[g]"],
+		$q = LegacyBridge::select(["[{$system}_players]", "[g]"],
 		                "[g].[id_player], [g].[id_game], [g].[id_team], %s as [system], [g].[name], [g].[score], [g].[accuracy], [g].[hits], [g].[deaths], [g].[shots]",
 		                $system)
 		       ->cacheTags('players', 'players/' . $system);
@@ -128,7 +129,7 @@ class PlayerFactory implements FactoryInterface
             if (!empty($gameIds) && empty($gameIds[$system])) {
 				continue;
 			}
-			$q = DB::select(["[{$system}_players]", "[p$key]"],
+			$q = LegacyBridge::select(["[{$system}_players]", "[p$key]"],
 			                "[p$key].[id_player], [p$key].[id_user], [p$key].[id_game], [p$key].[id_team], %s as [system], [p$key].[name], [p$key].[score], [p$key].[accuracy], [p$key].[hits], [p$key].[deaths], [p$key].[shots], [p$key].[skill]".$addFields,
 			                $system);
 			if (!empty($gameIds[$system])) {
@@ -320,7 +321,7 @@ class PlayerFactory implements FactoryInterface
 					}
 				}
 			}
-			$q = DB::select(
+			$q = LegacyBridge::select(
 				["[{$system}_players]", "[p$key]"],
 				"[p$key].[id_player], [p$key].[id_user], [p$key].[id_team], %s as [system], [p$key].[name], [p$key].[score], [p$key].[accuracy], [p$key].[skill], [p$key].[position], [p$key].[shots], " .
 				"[g$key].[id_game], [g$key].[id_arena], [g$key].[code], [g$key].[start], [g$key].[end], " .
@@ -328,7 +329,7 @@ class PlayerFactory implements FactoryInterface
 				$addFields,
 				$system
 			)
-			       ->join("[{$system}_games]", "[g$key]")->on("[p$key].[id_game] = [g$key].[id_game]")
+			       ->join(...LegacyBridge::from("[{$system}_games]", "[g$key]"))->on("[p$key].[id_game] = [g$key].[id_game]")
 			       ->leftJoin("[game_modes]", "[m$key]")->on("[g$key].[id_mode] = [m$key].[id_mode]");
 			$queries[] = (string)$q;
 		}
@@ -475,7 +476,7 @@ class PlayerFactory implements FactoryInterface
 					}
 				}
 			}
-			$q = DB::select(
+			$q = LegacyBridge::select(
 				["[{$system}_players]", "[p$key]"],
 				"[p$key].[id_player], [p$key].[id_user], %s as [system], " .
 				"[g$key].[id_game], [g$key].[id_arena], [g$key].[code], [g$key].[start], [g$key].[end]," .
@@ -483,7 +484,7 @@ class PlayerFactory implements FactoryInterface
 				$addFields,
 				$system
 			)
-			       ->join("[{$system}_games]", "[g$key]")
+			       ->join(...LegacyBridge::from("[{$system}_games]", "[g$key]"))
 			       ->on("[p$key].[id_game] = [g$key].[id_game]")
 			       ->leftJoin("[game_modes]", "[m$key]")
 			       ->on("[g$key].[id_mode] = [m$key].[id_mode]");

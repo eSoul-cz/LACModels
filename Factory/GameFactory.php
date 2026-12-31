@@ -2,6 +2,7 @@
 
 namespace App\GameModels\Factory;
 
+use App\Services\Game\LegacyBridge\LegacyBridge;
 use App\GameModels\Game\Game;
 use App\GameModels\Game\Player;
 use App\GameModels\Game\Team;
@@ -69,6 +70,11 @@ class GameFactory implements FactoryInterface
 	 * @return Fluent
 	 */
 	public static function queryGames(bool $excludeNotFinished = false, ?DateTimeInterface $date = null, array $fields = []): Fluent {
+		// The unified select holds these columns anyway; other columns need the union per system below
+		$only = array_diff($fields, ['id_game', 'id_mode', 'id_arena', 'system', 'code', 'start', 'end']) === [];
+		if ($only && ($games = LegacyBridge::games(self::getSupportedSystems(), $excludeNotFinished, $date)) !== null) {
+			return $games->cacheTags('games');
+		}
 		$query = DB::select();
         $queries = [];
         $defaultFields = ['id_game', 'id_mode', 'id_arena', 'system', 'code', 'start', 'end'];
@@ -90,7 +96,7 @@ class GameFactory implements FactoryInterface
 					}
 				}
 			}
-			$q = DB::select(["[{$system}_games]", "[g$key]"],
+			$q = LegacyBridge::select(["[{$system}_games]", "[g$key]"],
 			                "[g$key].[id_game], [g$key].[id_arena], [g$key].[id_mode], %s as [system], [g$key].[code], [g$key].[start], [g$key].[end]" . $addFields,
 			                $system);
 			if ($excludeNotFinished) {
@@ -165,7 +171,7 @@ class GameFactory implements FactoryInterface
 				}
 			}
 		}
-		$query = DB::select(["[{$system}_games]"],
+		$query = LegacyBridge::select(["[{$system}_games]"],
 		                    "[id_game], %s as [system], [code], [start], [end]" . $addFields,
 		                    $system)
 		           ->cacheTags('games', 'games/' . $system);
@@ -283,7 +289,7 @@ class GameFactory implements FactoryInterface
         $query = DB::select(null, '[date], count(*) as [count]');
         $queries = [];
         foreach (self::getSupportedSystems() as $key => $system) {
-            $q = DB::select(["[{$system}_games]", "[g$key]"], "[g$key].[code], DATE([g$key].[start]) as [date]");
+            $q = LegacyBridge::select(["[{$system}_games]", "[g$key]"], "[g$key].[code], DATE([g$key].[start]) as [date]");
             if ($excludeNotFinished) {
                 $q->where("[g$key].[end] IS NOT NULL");
             }

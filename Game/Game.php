@@ -6,6 +6,8 @@
 
 namespace App\GameModels\Game;
 
+use App\Services\Game\LegacyBridge\LegacyBridge;
+use Lsr\Orm\ModelQuery;
 use App\Exceptions\GameModeNotFoundException;
 use App\GameModels\Factory\GameFactory;
 use App\GameModels\Factory\GameModeFactory;
@@ -153,9 +155,21 @@ abstract class Game extends BaseModel implements GameInterface
 	#[NoDB]
 	public ?TournamentGame $tournamentGame = null;
 
+	public static function query(): ModelQuery {
+		return LegacyBridge::query(static::class) ?? parent::query();
+	}
+
+	public function fetch(bool $refresh = false): void {
+		if ($refresh && ($row = LegacyBridge::row($this::TABLE, $this::getPrimaryKey(), $this->id)) !== null) {
+			$this->row = $row;
+			$refresh = false;
+		}
+		parent::fetch($refresh);
+	}
+
 	public function __construct(?int $id = null, ?Row $dbRow = null) {
 		$this->cacheTags[] = 'games/' . $this::SYSTEM;
-		parent::__construct($id, $dbRow);
+		parent::__construct($id, $dbRow ?? LegacyBridge::row($this::TABLE, $this::getPrimaryKey(), $id));
 	}
 
 	/**
@@ -408,6 +422,10 @@ abstract class Game extends BaseModel implements GameInterface
 	 * @noinspection PhpUndefinedFieldInspection
 	 */
 	public function save(): bool {
+		$store = LegacyBridge::store();
+		if ($store !== null) {
+			return $store->saveGame($this);
+		}
 		$pk = $this::getPrimaryKey();
 		/** @var Row|null $test */
 		$test = DB::select($this::TABLE, $pk . ', code')
@@ -570,7 +588,7 @@ abstract class Game extends BaseModel implements GameInterface
 
 	public function delete(): bool {
 		$this->clearCache();
-		return parent::delete();
+		return LegacyBridge::store()?->delete($this) ?? parent::delete();
 	}
 
 	/**

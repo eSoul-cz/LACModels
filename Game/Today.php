@@ -6,6 +6,7 @@
 
 namespace App\GameModels\Game;
 
+use App\Services\Game\LegacyBridge\LegacyBridge;
 use Lsr\Db\DB;
 use Lsr\Db\Dibi\Fluent;
 use Lsr\Helpers\Tools\Strings;
@@ -22,21 +23,21 @@ class Today
     private Fluent $gameQuery;
 
     public function __construct(Game $gameClass, Player $playerClass, Team $teamClass) {
-        $this->games = DB::select($gameClass::TABLE, 'count(*)')
+        $this->games = LegacyBridge::select($gameClass::TABLE, 'count(*)')
                          ->where('DATE(start) = %d', $gameClass->start)
                          ->fetchSingle();
-        $this->players = DB::select($playerClass::TABLE, 'count(*)')->where(
+        $this->players = LegacyBridge::select($playerClass::TABLE, 'count(*)')->where(
           'id_game IN %sql',
           $this->todayGames($gameClass)
         )->fetchSingle();
-        $this->teams = DB::select($teamClass::TABLE, 'count(*)')->where(
+        $this->teams = LegacyBridge::select($teamClass::TABLE, 'count(*)')->where(
           'id_game IN %sql',
           $this->todayGames($gameClass)
         )->fetchSingle();
     }
 
     private function todayGames(Game $gameClass) : Fluent {
-        $this->gameQuery = DB::select($gameClass::TABLE, 'id_game')->where('DATE(start) = %d', $gameClass->start);
+        $this->gameQuery = LegacyBridge::select($gameClass::TABLE, 'id_game')->where('DATE(start) = %d', $gameClass->start);
         return $this->gameQuery;
     }
 
@@ -47,7 +48,7 @@ class Today
      * @return string Returns either one number (a position) or a range of position (ex. 1-3)
      */
     public function getPlayerOrder(Player $player, string $property) : string {
-        $better = DB::select($player::TABLE, 'count(*)')
+        $better = LegacyBridge::select($player::TABLE, 'count(*)')
           ->where(
             '[id_game] IN %sql AND %n > %i',
             $this->gameQuery,
@@ -55,7 +56,7 @@ class Today
             $player->$property
           )
           ->fetchSingle();
-        $same = DB::select($player::TABLE, 'count(*)')
+        $same = LegacyBridge::select($player::TABLE, 'count(*)')
           ->where(
             '[id_game] IN %sql AND %n = %i',
             $this->gameQuery,

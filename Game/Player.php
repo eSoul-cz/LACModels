@@ -6,6 +6,8 @@
 
 namespace App\GameModels\Game;
 
+use App\Services\Game\LegacyBridge\LegacyBridge;
+use Lsr\Orm\ModelQuery;
 use App\Exceptions\GameModeNotFoundException;
 use App\Exceptions\InsufficientRegressionDataException;
 use App\GameModels\Factory\PlayerFactory;
@@ -124,10 +126,22 @@ abstract class Player extends BaseModel implements PlayerInterface
 	#[ManyToOne('id_player', 'id_tournament_player')]
 	public ?TournamentPlayer $tournamentPlayer = null;
 
+	public static function query(): ModelQuery {
+		return LegacyBridge::query(static::class) ?? parent::query();
+	}
+
+	public function fetch(bool $refresh = false): void {
+		if ($refresh && ($row = LegacyBridge::row($this::TABLE, $this::getPrimaryKey(), $this->id)) !== null) {
+			$this->row = $row;
+			$refresh = false;
+		}
+		parent::fetch($refresh);
+	}
+
 	public function __construct(?int $id = null, ?Row $dbRow = null) {
 		$this->cacheTags[] = 'games/' . $this::SYSTEM;
 		$this->cacheTags[] = 'players/' . $this::SYSTEM;
-		parent::__construct($id, $dbRow);
+		parent::__construct($id, $dbRow ?? LegacyBridge::row($this::TABLE, $this::getPrimaryKey(), $id));
 		$this->hitPlayers ??= [];
 	}
 
@@ -173,7 +187,7 @@ abstract class Player extends BaseModel implements PlayerInterface
 	public function save(): bool {
 		try {
 			/** @var int|null $test */
-			$test = DB::select($this::TABLE, $this::getPrimaryKey())
+			$test = LegacyBridge::select($this::TABLE, $this::getPrimaryKey())
 			          ->where(
 				          'id_game = %i && name = %s && vest = ' . (is_string($this->vest) ? '%s' : '%i'),
 				          $this->game->id,
@@ -194,7 +208,11 @@ abstract class Player extends BaseModel implements PlayerInterface
 		//$this->calculateSkill();
 		// Every computation (import, recalculation, game modes) ends here: an out-of-range value must not stop the game
 		$this->skill = max(self::SKILL_MIN, min(self::SKILL_MAX, $this->skill));
-		return parent::save();
+		return LegacyBridge::store()?->savePlayer($this) ?? parent::save();
+	}
+
+	public function delete(): bool {
+		return LegacyBridge::store()?->deletePlayer($this) ?? parent::delete();
 	}
 
 	/**
@@ -394,6 +412,10 @@ abstract class Player extends BaseModel implements PlayerInterface
 		if (empty($this->hitPlayers)) {
 			return true;
 		}
+		$store = LegacyBridge::store();
+		if ($store !== null) {
+			return $store->saveHits($this);
+		}
 		$table = '';
 		$values = [];
 		foreach ($this->hitPlayers as $hits) {
@@ -487,7 +509,7 @@ abstract class Player extends BaseModel implements PlayerInterface
 	public function loadHits(): array {
 		/** @var class-string<PlayerHit> $className */
 		$className = str_replace('Player', 'PlayerHit', get_class($this));
-		$hits = DB::select($className::TABLE, 'id_target, count')
+		$hits = LegacyBridge::select($className::TABLE, 'id_target, count')
 		          ->where('id_player = %i', $this->id)
 		          ->fetchAllDto(PlayerHitRow::class);
 		foreach ($hits as $row) {

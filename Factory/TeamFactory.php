@@ -2,6 +2,7 @@
 
 namespace App\GameModels\Factory;
 
+use App\Services\Game\LegacyBridge\LegacyBridge;
 use App\GameModels\Game\Team;
 use InvalidArgumentException;
 use Lsr\Db\DB;
@@ -53,7 +54,7 @@ class TeamFactory implements FactoryInterface
      * @return Fluent
      */
     public static function queryTeamsSystem(string $system, array $gameIds = []) : Fluent {
-        $q = DB::select(
+        $q = LegacyBridge::select(
           ["[{$system}_teams]", "[g]"],
           "[g].[id_team], [g].[id_game], [g].[color], %s as [system], [g].[name], [g].[score]",
           $system
@@ -84,7 +85,7 @@ class TeamFactory implements FactoryInterface
                 continue;
             }
 
-            $q = DB::select(
+            $q = LegacyBridge::select(
               ["[{$system}_teams]", "[g$key]"],
               "[g$key].[id_team], [g$key].[id_game], [g$key].[color], %s as [system], [g$key].[name], [g$key].[score]",
               $system

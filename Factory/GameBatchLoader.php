@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace App\GameModels\Factory;
 
+use App\Services\Game\LegacyBridge\LegacyBridge;
 use App\GameModels\Game\Game;
 use App\GameModels\Game\Player;
 use App\GameModels\Game\Team;
@@ -136,7 +137,7 @@ final class GameBatchLoader
 			$hitClass = str_replace('Player', 'PlayerHit', $playerClass);
 			foreach (array_chunk(array_keys($players), self::CHUNK * 5) as $chunk) {
 				$hits = [];
-				$rows = DB::select($hitClass::TABLE, 'id_player, id_target, count')
+				$rows = LegacyBridge::select($hitClass::TABLE, 'id_player, id_target, count')
 				          ->where('id_player IN %in', $chunk)
 				          ->orderBy('id_player, id_target')
 				          ->fetchAll(cache: false);
@@ -167,14 +168,14 @@ final class GameBatchLoader
 		$teamKey = $teamClass::getPrimaryKey();
 		$playerKey = $playerClass::getPrimaryKey();
 
-		$gameRows = DB::select($gameClass::TABLE, '*')
+		$gameRows = LegacyBridge::select($gameClass::TABLE, '*')
 		              ->where('%n IN %in', $gameKey, $ids)
 		              ->orderBy('%n', $gameKey)
 		              ->fetchAll(cache: false);
 		if (empty($gameRows)) {
 			return;
 		}
-		$teamRows = DB::select($teamClass::TABLE, '*')
+		$teamRows = LegacyBridge::select($teamClass::TABLE, '*')
 		              ->where('%n IN %in', $gameKey, $ids)
 		              ->orderBy('%n', $teamKey)
 		              ->fetchAll(cache: false);
@@ -183,7 +184,7 @@ final class GameBatchLoader
 		// one query per game keeps the choice of every game the same as when the games are loaded one by one.
 		$playerQueries = [];
 		foreach ($ids as $id) {
-			$playerQueries[] = (string) DB::select($playerClass::TABLE, '*')->where('%n = %i', $gameKey, $id);
+			$playerQueries[] = (string) LegacyBridge::select($playerClass::TABLE, '*')->where('%n = %i', $gameKey, $id);
 		}
 		$playerRows = DB::select()
 		                ->from('%sql', '((' . implode(') UNION ALL (', $playerQueries) . ')) [players]')
