@@ -435,6 +435,21 @@ abstract class Game extends BaseModel implements GameInterface
         return $success && $this->extensionSave();
     }
 
+    /** Neither stored nor serialized, see {@see settle()} */
+    private bool $settled = false;
+
+    /**
+     * The importer has seen the result stay final for the game-over time by its own clock: the game is finished, though
+     * the times are the console's, whose clock may be ahead.
+     */
+    public function settle(): void {
+        $this->settled = true;
+    }
+
+    public function isSettled(): bool {
+        return $this->settled;
+    }
+
     /**
      * Check if game is already finished based on current time
      *
@@ -447,7 +462,8 @@ abstract class Game extends BaseModel implements GameInterface
         return $this->start !== null
           && $this->end !== null
           && $this->importTime !== null
-          && time() > ($this->end->getTimestamp() + ($this->timing->after ?? 0));
+          // A stored game was finished when it was stored, whatever the console's clock says of its end.
+          && ($this->settled || isset($this->id) || time() > ($this->end->getTimestamp() + ($this->timing->after ?? 0)));
     }
 
     public function isEnded(): bool {
