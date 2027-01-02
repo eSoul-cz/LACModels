@@ -98,8 +98,8 @@ class Zakladny extends AbstractMode implements CustomResultsMode, TeamGameModeIn
     public function getBaseNameForTeam(Team $team): string {
         // TODO: rewrite this to be more modular
 
-        // The only variants are MZ and ZM
-        $topTeam = str_ends_with($team->game->modeName, 'ZM') ? 1 : 2; // 1 = green, 2 = blue
+        // As the game was set up says (`meta.baseTop`), else the style's title: the only variants are MZ and ZM
+        $topTeam = $team->game->getMeta()['baseTop'] ?? (str_ends_with($team->game->modeName, 'ZM') ? 1 : 2); // 1 = green, 2 = blue
 
         if ($team->color === $topTeam) {
             return lang('Horní základna', context: 'mode.zakladny', domain: 'results');
