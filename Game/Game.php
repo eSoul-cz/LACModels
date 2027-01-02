@@ -38,6 +38,7 @@ use Lsr\Lg\Results\Interface\Models\GameInterface;
 use Lsr\Lg\Results\Interface\Models\GameModeInterface;
 use Lsr\Lg\Results\Interface\Models\MusicModeInterface;
 use Lsr\Lg\Results\Timing;
+use Lsr\LgDomain\Game\GameLength;
 use Lsr\Logging\Exceptions\DirectoryCreationException;
 use Lsr\ObjectValidation\Attributes\NoValidate;
 use Lsr\ObjectValidation\Exceptions\ValidationException;
@@ -602,10 +603,17 @@ abstract class Game extends BaseModel implements GameInterface
 				// If the game is not finished, it does not have a game length
 				return 0;
 			}
-			$diff = $this->start->diff($this->end);
-			$this->realGameLength = (($diff->h * 3600) + ($diff->i * 60) + $diff->s) / 60;
+			$this->realGameLength = GameLength::minutes($this->start, $this->end);
 		}
 		return $this->realGameLength;
+	}
+
+	/**
+	 * The length the skill is computed with: a game shorter than {@see GameLength::SHORTEST} minutes counts as that long
+	 * (0 until the game is finished).
+	 */
+	public function getSkillGameLength(): float {
+		return $this->isFinished() ? max($this->getRealGameLength(), GameLength::SHORTEST) : 0.0;
 	}
 
 	public function isFinished(): bool {
