@@ -224,8 +224,9 @@ abstract class Player extends \App\GameModels\Game\Player implements LaserMaxxPl
 			$hitsSkill = 0;
 		}
 
-		// Normalize based on the game's length
-		$gameLength = $this->game->getRealGameLength();
+		// Normalize based on the game's length. A short game counts as one of GameLength::SHORTEST minutes: scaled up
+		// from seconds, a few hits of teammates made a skill far past what its column holds.
+		$gameLength = $this->game->getSkillGameLength();
 		if ($gameLength !== 0.0) {
 			$hitsSkill *= 15 / $gameLength;
 		}
