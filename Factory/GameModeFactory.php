@@ -232,6 +232,10 @@ class GameModeFactory implements FactoryInterface
         GameModeType $modeType = GameModeType::TEAM,
         string       $system = '',
     ): AbstractMode {
+        // A working style of LAC (`LAC-TDM`) holds whatever the last load left in it: its title names no stored mode
+        if (str_starts_with(strtoupper($modeName), 'LAC-')) {
+            return self::findModeObject($system, null, $modeType);
+        }
         /** @var Row|null $mode */
         $mode = DB::select('vModesNames', 'id_mode, name, systems')
             ->where(
